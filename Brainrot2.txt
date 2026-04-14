@@ -1,0 +1,129 @@
+============================================================
+01. FELADAT: Melyik karakter vagyok? - Kódrészlet párosítás
+============================================================
+
+class Kutya { ... };                            -> Osztály Olga
+Kutya k("Rex");                                 -> Objektum Oszkár / Példányosító Pál
+Kutya(string n) { nev=n; }                      -> Konstruktor Kristóf
+~Kutya() { delete adat; }                       -> Destruktor Dezső
+class Kutya : public Allat                      -> Öröklődő Olivér
+virtual void hangotAd() = 0;                    -> Absztrakt Anikó
+void f() override { ... }                       -> Polimorf Péter
+private: int egyenleg;                          -> Bezáró Bence
+Allat* a = new Kutya(); a->hangotAd();          -> Late Binding Lajos
+
+
+============================================================
+02. FELADAT: Töltsd ki a hiányzó részeket!
+============================================================
+
+a) Konstruktor Kristóf és Destruktor Dezső:
+class Auto {
+public:
+    std::string marka;
+    int* ev;
+
+    // konstruktor:
+    Auto(std::string m) {
+        marka = m;
+        ev = new int(2024);
+    }
+
+    // destruktor:
+    ~Auto() {
+        delete ev;
+    }
+};
+
+b) Bezáró Bence - Hozzáférési módosítók:
+class BankSzamla {
+private:
+    int egyenleg = 0;       // Belülről látszik, kívülről nem
+protected:
+    int hitelkeret = 50000; // Leszármazott is látja, kívülső nem
+public:
+    void befizet(int x);    // Mindenki hívhatja
+};
+
+c) Polimorf Péter kimenete:
+// Kimenetek sorban: "Vau!" , "Miau!" , "Vau!"
+
+
+============================================================
+03. FELADAT: Absztrakt Anikó vs Interfész István
+============================================================
+
+X = Interfész István  
+Mert: Csak tisztán virtuális (pure virtual) metódusai vannak (= 0), nincsenek adattagjai, és nincs semmilyen konkrét implementációja. Egy tiszta szerződés.
+
+Y = Absztrakt Anikó  
+Mert: Bár van tisztán virtuális metódusa (mozog()), emiatt nem lehet példányosítani, de rendelkezik normál adattaggal (energia) és konkrétan megvalósított metódussal is (legzik()).
+
+
+============================================================
+04. FELADAT: Early Eddie vs Late Binding Lajos
+============================================================
+
+Kutya k; k.ugat(); (ugat nem virtual)                 -> EARLY
+Allat* a = new Kutya(); a->hangotAd(); (virtual)      -> LATE
+osszeAdd<int>(3,4); (template)                        -> EARLY
+Függvény overloading (f(int) vs f(double))            -> EARLY
+virtual void f() = 0; leszármazotton hívva            -> LATE
+
+
+============================================================
+05. FELADAT: Tervezz egy mini osztályhierarchiát!
+============================================================
+
+#include <iostream>
+#include <string>
+
+// 1. Szint: ABSZTRAKT OSZTÁLY (Alap Karakter)
+class Karakter {
+protected: // A leszármazottak látják, kívülről védett
+    int eletero;
+public:
+    Karakter(int hp) : eletero(hp) {}
+    virtual ~Karakter() = default;
+    
+    // Pure virtual függvény -> Emiatt a Karakter osztály absztrakt (Anikó)
+    virtual void tamadas() = 0; 
+};
+
+// 2. Szint: KONKRÉT OSZTÁLY (Öröklődés - Varazslo IS-A Karakter)
+class Varazslo : public Karakter {
+private: // Csak a Varázsló látja
+    int mana;
+public:
+    Varazslo(int hp, int m) : Karakter(hp), mana(m) {}
+
+    // A tisztán virtuális metódus megvalósítása
+    void tamadas() override {
+        std::cout << "A varazslo tuzgolyot lotte ki! Mana maradt: " << --mana << std::endl;
+    }
+
+    // Új, virtuális metódus, amit a további leszármazottak felülírhatnak
+    virtual void ultiKepesseg() {
+        std::cout << "A varazslo hasznalta az alapveto ultijat!" << std::endl;
+    }
+};
+
+// 3. Szint: KONKRÉT OSZTÁLY (Többszintű öröklődés vége)
+class Nekromanta : public Varazslo {
+private:
+    int megidezettCsontvazak;
+public:
+    Nekromanta() : Varazslo(100, 300), megidezettCsontvazak(5) {}
+
+    // Polimorfizmus: Felülírjuk a szülő ulti képességét (Polimorf Péter)
+    void ultiKepesseg() override {
+        std::cout << "A nekromanta feltamasztott " << megidezettCsontvazak << " csontvazat a temetobol!" << std::endl;
+    }
+};
+
+/*
+Használati példa (Late Binding):
+Karakter* boss = new Nekromanta();
+boss->tamadas(); // A Nekromanta (Varazslo altal irt) tamadasa fut le
+delete boss;
+*/
